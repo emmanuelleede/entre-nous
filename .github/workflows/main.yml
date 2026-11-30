@@ -1,0 +1,19 @@
+name: Verification Entre Nous
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  check-files:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Recuperation des fichiers
+        uses: actions/checkout@v4
+
+      - name: Verification des fichiers essentiels
+        run: |
+          test -f index.html
+          test -f manifest.json
+          test -f firebase-messaging-sw.js
+          echo "Les trois fichiers sont bien presents."
