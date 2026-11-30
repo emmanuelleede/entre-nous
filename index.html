@@ -3,15 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <meta name="theme-color" content="#0A0D12" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Entre Nous" />
+  <link rel="manifest" href="./manifest.json" />
   <title>Entre Nous — Emmanuelle &amp; Cédric</title>
 
   <!-- Polices éditoriales Google Fonts avec fallbacks système -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- SDK Firebase Compat 10.12.2 (Firestore + Cloud Messaging) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 
   <style>
     /* ==========================================================================
@@ -1438,7 +1446,7 @@
       border-radius: 13px;
       padding: 0.7rem 0.8rem;
       font-size: 0.75rem;
-      line-height: 1.4;
+      line-height: 1.45;
       color: var(--text-muted);
     }
 
@@ -1928,7 +1936,10 @@
       <div style="display: flex; flex-direction: column; gap: 0.42rem;">
         <span class="field-label" style="margin-bottom: 0;">Notifications Android (pour le profil actif) :</span>
         <button type="button" class="btn-green btn-green-full" onclick="enableAndroidPushNotifications()">
-          🔔 Activer / actualiser les notifications Android
+          🔔 Activer les notifications
+        </button>
+        <button type="button" class="btn-later" onclick="testPushToPartner()">
+          📲 Tester notification push
         </button>
       </div>
 
@@ -1966,350 +1977,435 @@
     </div>
   </div>
 
-  <!-- SDK FIREBASE (COMPATIBLE MODULE ESM POUR FIRESTORE + MESSAGING) -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import {
-      getFirestore,
-      doc,
-      setDoc,
-      collection,
-      query,
-      orderBy,
-      limit,
-      onSnapshot,
-      deleteDoc
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-    import {
-      getMessaging,
-      getToken,
-      onMessage,
-      isSupported
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js";
+  <!-- INTÉGRATION FIREBASE FIRESTORE + CLOUD MESSAGING (SDK COMPAT 10.12.2) -->
+  <script>
+    (function () {
+      const FIREBASE_CONFIG = {
+        apiKey: "AIzaSyD8jBkjNF7nQ-DNVbLraCacSLBUhl6EqoI",
+        authDomain: "entre-nous-a8e6c.firebaseapp.com",
+        projectId: "entre-nous-a8e6c",
+        storageBucket: "entre-nous-a8e6c.firebasestorage.app",
+        messagingSenderId: "1095047380454",
+        appId: "1:1095047380454:web:28fbad01d269564fff2a27"
+      };
 
-    /* ========================================================================
-       CONFIGURATION FIREBASE & WORKER CLOUDFLARE
-       ======================================================================== */
-    const FIREBASE_CONFIG = {
-      apiKey: "AIzaSyD8jBkjNF7nQ-DNVbLraCacSLBUhl6EqoI",
-      authDomain: "entre-nous-a8e6c.firebaseapp.com",
-      projectId: "entre-nous-a8e6c",
-      storageBucket: "entre-nous-a8e6c.firebasestorage.app",
-      messagingSenderId: "1095047380454",
-      appId: "1:1095047380454:web:28fbad01d269564fff2a27"
-    };
+      const VAPID_PUBLIC_KEY =
+        "BPFyZsC0JLbBjw11OShlD-LaeU8f4LG63b325FuF7ZBy5S4vmhPI04phRiaiL7nUebxxxlGwLOJIkqaxiAo9cNs";
 
-    const VAPID_PUBLIC_KEY =
-      "BPFyZsC0JLbBjw11OShlD-LaeU8f4LG63b325FuF7ZBy5S4vmhPI04phRiaiL7nUebxxxlGwLOJIkqaxiAo9cNs";
+      const PUSH_WORKER_URL = "https://entre-nous-push.emmanuelle-edeline.workers.dev/";
 
-    const PUSH_WORKER_URL = "https://entre-nous-push.emmanuelle-edeline.workers.dev/";
+      let compatApp = null;
+      let compatDb = null;
+      let compatMessaging = null;
+      let unsubWeather = null;
+      let unsubWeekly = null;
+      let unsubMessages = null;
+      let unsubClassics = null;
+      let unsubDevices = null;
+      let knownMsgIds = new Set();
+      let isFirstMsgSnapshot = true;
 
-    let db = null;
-    let messaging = null;
-    let unsubscribeWeather = null;
-    let unsubscribeWeekly = null;
-    let unsubscribeMessages = null;
-    let unsubscribeClassics = null;
-    let unsubscribeTokens = null;
-    let knownMessageIds = new Set();
-    let initialSnapshotLoaded = false;
+      const deviceTokensByProfile = {
+        emmanuelle: null,
+        cedric: null
+      };
 
-    const partnerTokens = {
-      emmanuelle: null,
-      cedric: null
-    };
-
-    window.EntreNousCloud = {
-      connected: false,
-      lastError: "",
-      async initCloudListeners(coupleCode) {
-        cleanupListeners();
-        knownMessageIds = new Set();
-        initialSnapshotLoaded = false;
-
-        if (!window.state?.cloudEnabled) {
-          window.EntreNousCloud.connected = false;
-          window.updateSyncBadge?.();
-          return;
+      function ensureCompatFirebase() {
+        if (!window.firebase) return null;
+        if (!compatApp) {
+          compatApp = window.firebase.apps.length
+            ? window.firebase.app()
+            : window.firebase.initializeApp(FIREBASE_CONFIG);
         }
+        if (!compatDb && typeof window.firebase.firestore === "function") {
+          compatDb = window.firebase.firestore();
+        }
+        return compatApp;
+      }
+
+      function detachCloudListeners() {
+        if (unsubWeather) unsubWeather();
+        if (unsubWeekly) unsubWeekly();
+        if (unsubMessages) unsubMessages();
+        if (unsubClassics) unsubClassics();
+        if (unsubDevices) unsubDevices();
+        unsubWeather = null;
+        unsubWeekly = null;
+        unsubMessages = null;
+        unsubClassics = null;
+        unsubDevices = null;
+      }
+
+      function getPermissionStatusLabel() {
+        if (!("Notification" in window)) return "non supportée";
+        if (Notification.permission === "granted") return "accordée";
+        if (Notification.permission === "denied") return "refusée";
+        return "à activer";
+      }
+
+      async function sendDiscretePushToRecipient(recipientProfile, senderProfile, coupleCode) {
+        if (!PUSH_WORKER_URL) return;
+        const targetToken = deviceTokensByProfile[recipientProfile];
+        if (!targetToken) return;
+
+        const senderName = senderProfile === "cedric" ? "Cédric" : "Emmanuelle";
+        const code = (coupleCode || window.state?.coupleCode || "podyche").trim() || "podyche";
 
         try {
-          const app = initializeApp(FIREBASE_CONFIG, "entre-nous-main");
-          db = getFirestore(app);
+          await fetch(PUSH_WORKER_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              code,
+              token: targetToken,
+              senderName
+            })
+          });
+        } catch (err) {
+          // Repli silencieux si le réseau ou le Worker est indisponible
+        }
+      }
 
-          const code = (coupleCode || "podyche").trim() || "podyche";
-          const coupleRef = doc(db, "couples", code);
+      window.EntreNousCloud = {
+        connected: false,
+        lastError: "",
 
-          // 1. Écoute de la météo / disponibilité / coup de mou du couple
-          unsubscribeWeather = onSnapshot(
-            doc(coupleRef, "meta", "weather"),
-            (snap) => {
-              if (snap.exists()) {
-                const data = snap.data();
-                window.state.weather = {
-                  ...window.state.weather,
-                  ...(data.weather || {})
-                };
-                window.saveLocalMirror?.();
-                window.renderAccueilView?.();
-              }
-              window.EntreNousCloud.connected = true;
-              window.EntreNousCloud.lastError = "";
-              window.updateSyncBadge?.();
-            },
-            (err) => {
+        getPermissionStatusLabel,
+
+        initCloudListeners(coupleCode) {
+          detachCloudListeners();
+          knownMsgIds = new Set();
+          isFirstMsgSnapshot = true;
+
+          if (!window.state?.cloudEnabled) {
+            window.EntreNousCloud.connected = false;
+            window.updateSyncBadge?.();
+            window.renderSettingsStatus?.();
+            return;
+          }
+
+          try {
+            ensureCompatFirebase();
+            if (!compatDb) {
               window.EntreNousCloud.connected = false;
-              window.EntreNousCloud.lastError = err.message || "Erreur Firestore";
               window.updateSyncBadge?.();
-            }
-          );
-
-          // 2. Écoute du bilancier de fin de semaine
-          unsubscribeWeekly = onSnapshot(
-            doc(coupleRef, "meta", "weeklyCheckin"),
-            (snap) => {
-              if (snap.exists()) {
-                const data = snap.data();
-                window.state.weeklyCheckin = {
-                  ...window.state.weeklyCheckin,
-                  ...(data.weeklyCheckin || {})
-                };
-                window.saveLocalMirror?.();
-                window.renderAccueilView?.();
-              }
-            }
-          );
-
-          // 3. Écoute des classiques partagés
-          unsubscribeClassics = onSnapshot(
-            collection(coupleRef, "classics"),
-            (snap) => {
-              if (!snap.empty) {
-                const items = [];
-                snap.forEach((d) => items.push({ id: d.id, ...d.data() }));
-                items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-                window.state.classics = items;
-                window.saveLocalMirror?.();
-                window.renderMomentsView?.();
-              }
-            }
-          );
-
-          // 4. Écoute des tokens FCM enregistrés pour chaque profil
-          unsubscribeTokens = onSnapshot(
-            collection(coupleRef, "tokens"),
-            (snap) => {
-              partnerTokens.emmanuelle = null;
-              partnerTokens.cedric = null;
-              snap.forEach((d) => {
-                const val = d.data();
-                if (d.id === "emmanuelle" || d.id === "cedric") {
-                  partnerTokens[d.id] = val.token || null;
-                }
-              });
-              window.renderSettingsStatus?.();
-            }
-          );
-
-          // 5. Écoute des messages en temps réel
-          const msgQuery = query(
-            collection(coupleRef, "messages"),
-            orderBy("createdAt", "desc"),
-            limit(35)
-          );
-
-          unsubscribeMessages = onSnapshot(msgQuery, (snap) => {
-            const list = [];
-            snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
-
-            if (!initialSnapshotLoaded) {
-              list.forEach((m) => knownMessageIds.add(m.id));
-              initialSnapshotLoaded = true;
-              if (list.length > 0) {
-                window.state.messages = list;
-                window.saveLocalMirror?.();
-              }
-              window.renderAccueilView?.();
               return;
             }
 
-            const activeUser = window.state.activeUser;
-            const newlyArrivedForMe = list.filter(
-              (m) => !knownMessageIds.has(m.id) && m.recipient === activeUser && !m.opened
-            );
+            const code = (coupleCode || window.state.coupleCode || "podyche").trim() || "podyche";
+            const coupleDoc = compatDb.collection("couples").doc(code);
 
-            list.forEach((m) => knownMessageIds.add(m.id));
-            window.state.messages = list;
-            window.saveLocalMirror?.();
-            window.renderAccueilView?.();
+            // 1. Statuts, repères de disponibilité & mode coup de mou
+            unsubWeather = coupleDoc
+              .collection("meta")
+              .doc("weather")
+              .onSnapshot(
+                (snap) => {
+                  window.EntreNousCloud.connected = true;
+                  window.EntreNousCloud.lastError = "";
+                  window.updateSyncBadge?.();
+                  if (snap.exists) {
+                    const data = snap.data() || {};
+                    if (data.weather) {
+                      window.state.weather = {
+                        ...window.state.weather,
+                        ...data.weather
+                      };
+                      window.saveLocalMirror?.();
+                      window.renderAccueilView?.();
+                    }
+                  }
+                },
+                (err) => {
+                  window.EntreNousCloud.connected = false;
+                  window.EntreNousCloud.lastError = err.message || "Erreur Firestore";
+                  window.updateSyncBadge?.();
+                }
+              );
 
-            if (newlyArrivedForMe.length > 0) {
-              const newest = newlyArrivedForMe[0];
-              const senderName = newest.sender === "cedric" ? "Cédric" : "Emmanuelle";
-              window.showAndroidBanner?.(senderName, activeUser === "emmanuelle");
-            }
-          });
+            // 2. Bilancier de fin de semaine
+            unsubWeekly = coupleDoc
+              .collection("meta")
+              .doc("weeklyCheckin")
+              .onSnapshot(
+                (snap) => {
+                  if (snap.exists) {
+                    const data = snap.data() || {};
+                    if (data.weeklyCheckin) {
+                      window.state.weeklyCheckin = {
+                        ...window.state.weeklyCheckin,
+                        ...data.weeklyCheckin
+                      };
+                      window.saveLocalMirror?.();
+                      window.renderAccueilView?.();
+                    }
+                  }
+                },
+                () => {}
+              );
 
-          // 6. Configuration FCM foreground si supporté
-          const supported = await isSupported().catch(() => false);
-          if (supported) {
-            messaging = getMessaging(app);
-            onMessage(messaging, () => {
-              const activeUser = window.state.activeUser;
-              const senderName = activeUser === "emmanuelle" ? "Cédric" : "Emmanuelle";
-              window.showAndroidBanner?.(senderName, activeUser === "emmanuelle");
-            });
-          }
-        } catch (err) {
-          window.EntreNousCloud.connected = false;
-          window.EntreNousCloud.lastError = err.message || "Connexion indisponible";
-          window.updateSyncBadge?.();
-        }
-      },
+            // 3. Classiques partagés
+            unsubClassics = coupleDoc
+              .collection("classics")
+              .onSnapshot(
+                (snap) => {
+                  if (!snap.empty) {
+                    const items = [];
+                    snap.forEach((d) => items.push({ id: d.id, ...d.data() }));
+                    items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                    window.state.classics = items;
+                    window.saveLocalMirror?.();
+                    window.renderMomentsView?.();
+                  }
+                },
+                () => {}
+              );
 
-      async syncWeather(weatherObj) {
-        if (!db || !window.state?.cloudEnabled) return;
-        const code = (window.state.coupleCode || "podyche").trim() || "podyche";
-        try {
-          await setDoc(
-            doc(db, "couples", code, "meta", "weather"),
-            { weather: weatherObj, updatedAt: Date.now() },
-            { merge: true }
-          );
-        } catch (e) {
-          // Conservé en local si hors ligne
-        }
-      },
+            // 4. Jetons FCM enregistrés par appareil (/couples/{code}/devices/{profile})
+            unsubDevices = coupleDoc
+              .collection("devices")
+              .onSnapshot(
+                (snap) => {
+                  deviceTokensByProfile.emmanuelle = null;
+                  deviceTokensByProfile.cedric = null;
+                  snap.forEach((d) => {
+                    const val = d.data() || {};
+                    if (d.id === "emmanuelle" || d.id === "cedric") {
+                      deviceTokensByProfile[d.id] = val.token || null;
+                    }
+                  });
+                  window.renderSettingsStatus?.();
+                },
+                () => {}
+              );
 
-      async syncWeeklyCheckin(weeklyObj) {
-        if (!db || !window.state?.cloudEnabled) return;
-        const code = (window.state.coupleCode || "podyche").trim() || "podyche";
-        try {
-          await setDoc(
-            doc(db, "couples", code, "meta", "weeklyCheckin"),
-            { weeklyCheckin: weeklyObj, updatedAt: Date.now() },
-            { merge: true }
-          );
-        } catch (e) {
-          // Conservé en local si hors ligne
-        }
-      },
+            // 5. Messages synchronisés en temps réel
+            unsubMessages = coupleDoc
+              .collection("messages")
+              .orderBy("createdAt", "desc")
+              .limit(35)
+              .onSnapshot(
+                (snap) => {
+                  const list = [];
+                  snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
 
-      async syncMessage(msgObj, triggerPush = false) {
-        if (!db || !window.state?.cloudEnabled) return;
-        const code = (window.state.coupleCode || "podyche").trim() || "podyche";
-        try {
-          knownMessageIds.add(msgObj.id);
-          await setDoc(doc(db, "couples", code, "messages", msgObj.id), msgObj, { merge: true });
+                  if (isFirstMsgSnapshot) {
+                    list.forEach((m) => knownMsgIds.add(m.id));
+                    isFirstMsgSnapshot = false;
+                    if (list.length > 0) {
+                      window.state.messages = list;
+                      window.saveLocalMirror?.();
+                    }
+                    window.renderAccueilView?.();
+                    return;
+                  }
 
-          if (triggerPush && PUSH_WORKER_URL) {
-            const recipientToken = partnerTokens[msgObj.recipient];
-            const senderName = msgObj.sender === "cedric" ? "Cédric" : "Emmanuelle";
-            if (recipientToken) {
-              await fetch(PUSH_WORKER_URL, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  code,
-                  token: recipientToken,
-                  senderName
-                })
+                  const activeUser = window.state.activeUser;
+                  const newIncomingForMe = list.filter(
+                    (m) => !knownMsgIds.has(m.id) && m.recipient === activeUser && !m.opened
+                  );
+
+                  list.forEach((m) => knownMsgIds.add(m.id));
+                  window.state.messages = list;
+                  window.saveLocalMirror?.();
+                  window.renderAccueilView?.();
+
+                  if (newIncomingForMe.length > 0) {
+                    const newest = newIncomingForMe[0];
+                    const senderName = newest.sender === "cedric" ? "Cédric" : "Emmanuelle";
+                    window.showAndroidBanner?.(senderName, activeUser === "emmanuelle");
+                  }
+                },
+                () => {}
+              );
+
+            // 6. Écoute des messages FCM lorsque la page est ouverte au premier plan
+            if (typeof window.firebase.messaging === "function") {
+              window.firebase.messaging.isSupported().then((supported) => {
+                if (!supported) return;
+                compatMessaging = window.firebase.messaging();
+                compatMessaging.onMessage(() => {
+                  const activeUser = window.state.activeUser;
+                  const senderName = activeUser === "emmanuelle" ? "Cédric" : "Emmanuelle";
+                  window.showAndroidBanner?.(senderName, activeUser === "emmanuelle");
+                });
               }).catch(() => {});
             }
+          } catch (err) {
+            window.EntreNousCloud.connected = false;
+            window.EntreNousCloud.lastError = err.message || "Erreur d'initialisation";
+            window.updateSyncBadge?.();
           }
-        } catch (e) {
-          // Conservé en local si hors ligne
-        }
-      },
+        },
 
-      async syncClassic(classicObj, remove = false) {
-        if (!db || !window.state?.cloudEnabled) return;
-        const code = (window.state.coupleCode || "podyche").trim() || "podyche";
-        try {
-          const ref = doc(db, "couples", code, "classics", classicObj.id);
-          if (remove) {
-            await deleteDoc(ref);
-          } else {
-            await setDoc(ref, { ...classicObj, createdAt: classicObj.createdAt || Date.now() }, { merge: true });
+        async syncWeather(weatherObj) {
+          if (!window.state?.cloudEnabled) return;
+          try {
+            ensureCompatFirebase();
+            if (!compatDb) return;
+            const code = (window.state.coupleCode || "podyche").trim() || "podyche";
+            await compatDb
+              .collection("couples")
+              .doc(code)
+              .collection("meta")
+              .doc("weather")
+              .set({ weather: weatherObj, updatedAt: Date.now() }, { merge: true });
+          } catch (err) {
+            // Repli local déjà enregistré
           }
-        } catch (e) {
-          // Conservé en local si hors ligne
-        }
-      },
+        },
 
-      async registerAndroidPushToken(profileKey) {
-        if (!("Notification" in window)) {
-          window.showToast?.("Notifications non prises en charge sur ce navigateur");
-          return;
-        }
+        async syncWeeklyCheckin(weeklyObj) {
+          if (!window.state?.cloudEnabled) return;
+          try {
+            ensureCompatFirebase();
+            if (!compatDb) return;
+            const code = (window.state.coupleCode || "podyche").trim() || "podyche";
+            await compatDb
+              .collection("couples")
+              .doc(code)
+              .collection("meta")
+              .doc("weeklyCheckin")
+              .set({ weeklyCheckin: weeklyObj, updatedAt: Date.now() }, { merge: true });
+          } catch (err) {
+            // Repli local déjà enregistré
+          }
+        },
 
-        const permission = await Notification.requestPermission();
-        if (permission !== "granted") {
-          window.showToast?.("Permission de notification refusée ou en attente");
-          return;
-        }
+        async syncMessage(msgObj, triggerPush = false) {
+          if (!window.state?.cloudEnabled) return;
+          const code = (window.state.coupleCode || "podyche").trim() || "podyche";
+          try {
+            ensureCompatFirebase();
+            if (compatDb) {
+              knownMsgIds.add(msgObj.id);
+              await compatDb
+                .collection("couples")
+                .doc(code)
+                .collection("messages")
+                .doc(msgObj.id)
+                .set(msgObj, { merge: true });
+            }
+          } catch (err) {
+            // Repli local déjà enregistré
+          }
 
-        const supported = await isSupported().catch(() => false);
-        if (!supported) {
-          window.showToast?.("Notification locale activée (FCM non supporté ici)");
-          return;
-        }
+          if (triggerPush) {
+            await sendDiscretePushToRecipient(msgObj.recipient, msgObj.sender, code);
+          }
+        },
 
-        try {
-          const app = initializeApp(FIREBASE_CONFIG, "entre-nous-main");
-          messaging = getMessaging(app);
-          const swReg =
-            ("serviceWorker" in navigator)
+        async syncClassic(classicObj, remove = false) {
+          if (!window.state?.cloudEnabled) return;
+          try {
+            ensureCompatFirebase();
+            if (!compatDb) return;
+            const code = (window.state.coupleCode || "podyche").trim() || "podyche";
+            const ref = compatDb.collection("couples").doc(code).collection("classics").doc(classicObj.id);
+            if (remove) {
+              await ref.delete();
+            } else {
+              await ref.set({ ...classicObj, createdAt: classicObj.createdAt || Date.now() }, { merge: true });
+            }
+          } catch (err) {
+            // Repli local déjà enregistré
+          }
+        },
+
+        async registerAndroidPushToken(profileKey) {
+          const targetProfile = profileKey === "cedric" ? "cedric" : "emmanuelle";
+          if (!("Notification" in window)) {
+            window.showToast?.("Notifications non prises en charge sur ce navigateur");
+            window.renderSettingsStatus?.();
+            return;
+          }
+
+          try {
+            const permission = await Notification.requestPermission();
+            window.renderSettingsStatus?.();
+            if (permission !== "granted") {
+              window.showToast?.(`Permission notifications : ${getPermissionStatusLabel()}`);
+              return;
+            }
+
+            ensureCompatFirebase();
+            if (!window.firebase || typeof window.firebase.messaging !== "function") {
+              window.showToast?.("Notifications activées (permission accordée)");
+              return;
+            }
+
+            const supported = await window.firebase.messaging.isSupported().catch(() => false);
+            if (!supported) {
+              window.showToast?.("Notifications activées (permission accordée)");
+              return;
+            }
+
+            compatMessaging = window.firebase.messaging();
+            const swReg = ("serviceWorker" in navigator)
               ? await navigator.serviceWorker.ready.catch(() => undefined)
               : undefined;
 
-          const token = await getToken(messaging, {
-            vapidKey: VAPID_PUBLIC_KEY,
-            serviceWorkerRegistration: swReg
-          });
+            const token = await compatMessaging.getToken({
+              vapidKey: VAPID_PUBLIC_KEY,
+              serviceWorkerRegistration: swReg
+            });
 
-          if (token && db) {
-            const code = (window.state.coupleCode || "podyche").trim() || "podyche";
-            await setDoc(
-              doc(db, "couples", code, "tokens", profileKey),
-              { token, profile: profileKey, updatedAt: Date.now() },
-              { merge: true }
-            );
-            partnerTokens[profileKey] = token;
+            if (token) {
+              deviceTokensByProfile[targetProfile] = token;
+              if (compatDb && window.state?.cloudEnabled) {
+                const code = (window.state.coupleCode || "podyche").trim() || "podyche";
+                await compatDb
+                  .collection("couples")
+                  .doc(code)
+                  .collection("devices")
+                  .doc(targetProfile)
+                  .set(
+                    {
+                      profile: targetProfile,
+                      token,
+                      updatedAt: Date.now()
+                    },
+                    { merge: true }
+                  );
+              }
+              window.renderSettingsStatus?.();
+              window.showToast(`Notifications activées pour ${targetProfile === "cedric" ? "Cédric" : "Emmanuelle"}`);
+            } else {
+              window.showToast?.("Permission accordée, en attente du jeton push");
+            }
+          } catch (err) {
             window.renderSettingsStatus?.();
-            window.showToast?.("Notifications Android activées pour ce profil");
-          } else {
-            window.showToast?.("Autorisation accordée, jeton en attente du Worker/HTTPS");
+            window.showToast?.("Permission traitée (vérifier HTTPS et Service Worker)");
           }
-        } catch (err) {
-          window.showToast?.("Notifications activées en mode local (jeton FCM : vérifier HTTPS / Service Worker)");
+        },
+
+        async sendTestPushToOtherProfile(senderProfile) {
+          const sender = senderProfile === "cedric" ? "cedric" : "emmanuelle";
+          const recipient = sender === "emmanuelle" ? "cedric" : "emmanuelle";
+          const recipientName = recipient === "emmanuelle" ? "Emmanuelle" : "Cédric";
+          const code = (window.state?.coupleCode || "podyche").trim() || "podyche";
+
+          if (!deviceTokensByProfile[recipient]) {
+            window.showToast?.(`Aucun jeton enregistré pour ${recipientName}`);
+            return;
+          }
+
+          await sendDiscretePushToRecipient(recipient, sender, code);
+          window.showToast(`Notification push envoyée à ${recipientName}`);
+        },
+
+        getDevicesSummary() {
+          return {
+            emmanuelle: Boolean(deviceTokensByProfile.emmanuelle),
+            cedric: Boolean(deviceTokensByProfile.cedric)
+          };
         }
-      },
+      };
 
-      getTokensSummary() {
-        return {
-          emmanuelle: Boolean(partnerTokens.emmanuelle),
-          cedric: Boolean(partnerTokens.cedric)
-        };
-      }
-    };
-
-    function cleanupListeners() {
-      if (unsubscribeWeather) unsubscribeWeather();
-      if (unsubscribeWeekly) unsubscribeWeekly();
-      if (unsubscribeMessages) unsubscribeMessages();
-      if (unsubscribeClassics) unsubscribeClassics();
-      if (unsubscribeTokens) unsubscribeTokens();
-      unsubscribeWeather = null;
-      unsubscribeWeekly = null;
-      unsubscribeMessages = null;
-      unsubscribeClassics = null;
-      unsubscribeTokens = null;
-    }
-
-    window.addEventListener("DOMContentLoaded", () => {
-      window.EntreNousCloud.initCloudListeners(window.state?.coupleCode || "podyche");
-    });
+      window.addEventListener("DOMContentLoaded", () => {
+        window.EntreNousCloud.initCloudListeners(window.state?.coupleCode || "podyche");
+      });
+    })();
   </script>
 
   <!-- LOGIQUE PRINCIPALE DE L'APPLICATION -->
@@ -2537,6 +2633,7 @@
         return {
           ...base,
           ...parsed,
+          activeTab: 'accueil',
           coupleCode: parsed.coupleCode || 'podyche',
           cloudEnabled: parsed.cloudEnabled !== undefined ? Boolean(parsed.cloudEnabled) : true,
           classics: Array.isArray(parsed.classics) ? parsed.classics : base.classics,
@@ -2580,7 +2677,7 @@
     let recentlyOpenedId = null;
 
     /* ==========================================================================
-       3. GESTION DES THÈMES, PROFILS & NAVIGATION
+       3. GESTION DES THÈMES, PROFILS & NAVIGATION (AVEC REMISE EN HAUT)
        ========================================================================== */
     function applyTheme(themeKey) {
       const validThemes = ['nuit', 'lin', 'bleu', 'rose', 'velours'];
@@ -2600,21 +2697,30 @@
       saveLocalMirror();
       hideBanner();
       renderApp();
+      window.scrollTo({ top: 0, behavior: 'instant' });
       const displayName = state.activeUser === 'emmanuelle' ? 'Emmanuelle' : 'Cédric';
       showToast(`Vue active : ${displayName}`);
     }
 
     function switchTab(tabKey) {
-      state.activeTab = tabKey;
+      const validTabs = ['accueil', 'mots', 'moments', 'apaiser'];
+      const chosenTab = validTabs.includes(tabKey) ? tabKey : 'accueil';
+      state.activeTab = chosenTab;
       saveLocalMirror();
 
+      if (document.activeElement && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+      }
+
       document.querySelectorAll('.tab-view').forEach((sec) => {
-        sec.classList.toggle('active', sec.id === `view-${tabKey}`);
+        sec.classList.toggle('active', sec.id === `view-${chosenTab}`);
       });
 
       document.querySelectorAll('[data-nav-tab]').forEach((btn) => {
-        btn.classList.toggle('active', btn.getAttribute('data-nav-tab') === tabKey);
+        btn.classList.toggle('active', btn.getAttribute('data-nav-tab') === chosenTab);
       });
+
+      window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
     function updateSyncBadge() {
@@ -3155,7 +3261,6 @@
     function chooseApaiserPreset(text) {
       const textarea = document.getElementById('textarea-apaiser');
       textarea.value = text;
-      textarea.focus();
     }
 
     function handleSendApaiser(event) {
@@ -3224,15 +3329,17 @@
       const toggleBtn = document.getElementById('btn-toggle-sync-label');
       if (!box) return;
 
-      const tokens = window.EntreNousCloud?.getTokensSummary?.() || { emmanuelle: false, cedric: false };
+      const permLabel = window.EntreNousCloud?.getPermissionStatusLabel?.() || 'à activer';
+      const devices = window.EntreNousCloud?.getDevicesSummary?.() || { emmanuelle: false, cedric: false };
       const modeText = state.cloudEnabled
         ? (window.EntreNousCloud?.connected ? 'Connecté à Firestore (temps réel)' : 'Synchronisation Firestore active')
         : 'Mode test local uniquement';
 
       box.innerHTML = `
+        <div><strong>Permission notifications :</strong> ${escapeHtml(permLabel)}</div>
         <div><strong>Code :</strong> ${escapeHtml(state.coupleCode || 'podyche')} • <strong>Mode :</strong> ${escapeHtml(modeText)}</div>
         <div style="margin-top: 0.25rem;">
-          <strong>Jetons Android enregistrés :</strong> Emmanuelle (${tokens.emmanuelle ? 'actif' : 'non enregistré'}) • Cédric (${tokens.cedric ? 'actif' : 'non enregistré'})
+          <strong>Appareils enregistrés :</strong> Emmanuelle (${devices.emmanuelle ? 'actif' : 'non enregistré'}) • Cédric (${devices.cedric ? 'actif' : 'non enregistré'})
         </div>
       `;
 
@@ -3244,6 +3351,10 @@
 
     function enableAndroidPushNotifications() {
       window.EntreNousCloud?.registerAndroidPushToken(state.activeUser);
+    }
+
+    function testPushToPartner() {
+      window.EntreNousCloud?.sendTestPushToOtherProfile(state.activeUser);
     }
 
     function toggleCloudSyncMode() {
@@ -3284,6 +3395,7 @@
       hideBanner();
       switchTab('accueil');
       renderApp();
+      window.scrollTo({ top: 0, behavior: 'instant' });
       showToast('Données de démonstration réinitialisées');
     }
 
@@ -3309,7 +3421,13 @@
       renderMotsView();
       renderMomentsView();
       renderApaiserView();
-      switchTab(state.activeTab || 'accueil');
+      const chosenTab = state.activeTab || 'accueil';
+      document.querySelectorAll('.tab-view').forEach((sec) => {
+        sec.classList.toggle('active', sec.id === `view-${chosenTab}`);
+      });
+      document.querySelectorAll('[data-nav-tab]').forEach((btn) => {
+        btn.classList.toggle('active', btn.getAttribute('data-nav-tab') === chosenTab);
+      });
     }
 
     function renderHeader() {
