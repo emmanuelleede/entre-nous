@@ -16,7 +16,10 @@ messaging.onBackgroundMessage((payload) => {
   const title = payload.notification?.title || "Entre Nous";
   const options = {
     body: payload.notification?.body || "Une enveloppe a été déposée pour toi.",
+    icon: "./icons/icon-192.png",
     tag: "entre-nous-envelope"
   };
   self.registration.showNotification(title, options);
 });
+
+self.addEventListener("fetch", () => {});
