@@ -3265,7 +3265,7 @@
         .replace(/</g, '<')
         .replace(/>/g, '>')
         .replace(/"/g, '"')
-        .replace(/'/g, ''');
+        .replace(/'/g, '\x27'); 
     }
 
     renderApp();
