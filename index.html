@@ -3817,7 +3817,7 @@ async registerAndroidPushToken(profileKey) {
               return;
             }
 
-            const supported = Boolean(await Promise.resolve(window.firebase.messaging.isSupported()));
+const supported = Boolean(await Promise.resolve(window.firebase.messaging.isSupported()));
             if (!supported) {
               window.showToast?.("Push web non supporté dans ce contexte");
               return;
