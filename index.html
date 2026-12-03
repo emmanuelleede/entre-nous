@@ -3793,7 +3793,7 @@
           }
         },
 
-        async registerAndroidPushToken(profileKey) {
+async registerAndroidPushToken(profileKey) {
           const targetProfile = profileKey === "cedric" ? "cedric" : "emmanuelle";
           const labelProfile = targetProfile === "cedric" ? "Cédric" : "Emmanuelle";
 
@@ -3823,17 +3823,22 @@
               return;
             }
 
-            compatMessaging = window.firebase.messaging();
+            if ("serviceWorker" in navigator) {
+              await navigator.serviceWorker.register("./firebase-messaging-sw.js");
+              await navigator.serviceWorker.ready;
+            }
             const swReg = ("serviceWorker" in navigator)
-              ? await navigator.serviceWorker.register("./firebase-messaging-sw.js")
+              ? await navigator.serviceWorker.getRegistration("./firebase-messaging-sw.js")
               : undefined;
 
+            compatMessaging = window.firebase.messaging();
             const token = await compatMessaging.getToken({
               vapidKey: VAPID_PUBLIC_KEY,
               serviceWorkerRegistration: swReg
             });
 
             if (!token) {
+              console.error("FCM : getToken a renvoyé un jeton vide");
               window.showToast?.("Jeton vide : vérifie la clé VAPID ou le Service Worker");
               return;
             }
@@ -3859,8 +3864,9 @@
             window.renderSettingsStatus?.();
             window.showToast(`Appareil enregistré pour ${labelProfile}`);
           } catch (err) {
+            console.error("Erreur complète enregistrement FCM :", err);
             window.renderSettingsStatus?.();
-            window.showToast?.(`Erreur enregistrement : ${err?.message || "échec"}`);
+            window.showToast?.(`Erreur : ${err?.code || err?.message || "échec"}`);
           }
         },
 
