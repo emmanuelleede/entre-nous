@@ -20,8 +20,8 @@ messaging.onBackgroundMessage(function (payload) {
 
   return self.registration.showNotification(title, {
     body: body,
-    icon: "./icon-192.png",
-    badge: "./icon-192.png",
+    icon: "./icons/icon-192.png?v=2",
+    badge: "./icons/badge-96.png?v=2",
     tag: "entre-nous-enveloppe",
     renotify: true,
     data: { url: "./" }
