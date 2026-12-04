@@ -12,14 +12,30 @@ firebase.initializeApp({
 
 const messaging = firebase.messaging();
 
-messaging.onBackgroundMessage((payload) => {
-  const title = payload.notification?.title || "Entre Nous";
-  const options = {
-    body: payload.notification?.body || "Une enveloppe a été déposée pour toi.",
-    icon: "./icons/icon-192.png",
-    tag: "entre-nous-envelope"
-  };
-  self.registration.showNotification(title, options);
+messaging.onBackgroundMessage(function (payload) {
+  const data = payload.data || {};
+  const notif = payload.notification || {};
+  const title = data.title || notif.title || "Entre Nous";
+  const body = data.body || notif.body || "Nouvelle enveloppe déposée pour toi.";
+
+  return self.registration.showNotification(title, {
+    body: body,
+    icon: "./icon-192.png",
+    badge: "./icon-192.png",
+    tag: "entre-nous-enveloppe",
+    renotify: true,
+    data: { url: "./" }
+  });
 });
 
-self.addEventListener("fetch", () => {});
+self.addEventListener("notificationclick", function (event) {
+  event.notification.close();
+  event.waitUntil(
+    clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (clientList) {
+      for (const client of clientList) {
+        if ("focus" in client) return client.focus();
+      }
+      if (clients.openWindow) return clients.openWindow("./");
+    })
+  );
+});
