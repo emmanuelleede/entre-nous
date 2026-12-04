@@ -8,7 +8,6 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Entre Nous" />
-  <link rel="manifest" href="./manifest.json" />
   <link rel="manifest" href="./manifest.json?v=2" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=2" />
   <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png?v=2" />
@@ -437,24 +436,6 @@
       border-radius: 50%;
       border: 1.5px solid currentColor;
       flex-shrink: 0;
-    }
-
-    .test-reception-btn {
-      width: 100%;
-      background-color: var(--bg-card);
-      border: 1px dashed var(--border-strong);
-      color: var(--accent-primary);
-      border-radius: 13px;
-      padding: 0.58rem 0.85rem;
-      font-family: inherit;
-      font-size: 0.8rem;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.45rem;
-      cursor: pointer;
-      transition: all 0.18s ease;
     }
 
     .top-nav {
@@ -1452,7 +1433,7 @@
             <h1 class="brand-title font-editorial">Entre Nous</h1>
             <div class="brand-subtitle-row">
               <span class="brand-subtitle">Emmanuelle & Cédric</span>
-              <span id="cloud-sync-badge" class="sync-status-dot local">Mode test local</span>
+              <span id="cloud-sync-badge" class="sync-status-dot local">Connexion…</span>
             </div>
           </div>
         </div>
@@ -1471,8 +1452,8 @@
             type="button"
             class="gear-btn"
             onclick="openSettingsModal()"
-            title="Paramètres, synchro et notifications"
-            aria-label="Paramètres, synchro et notifications"
+            title="Paramètres et notifications"
+            aria-label="Paramètres et notifications"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="3" />
@@ -1504,14 +1485,6 @@
           <span>Velours</span>
         </button>
       </div>
-
-      <button type="button" id="btn-test-reception" class="test-reception-btn hidden" onclick="simulatePartnerSend()">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-          <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-        </svg>
-        <span id="label-test-reception">Tester réception (Cédric)</span>
-      </button>
     </header>
 
     <nav class="top-nav" aria-label="Navigation principale">
@@ -1832,7 +1805,7 @@
       <div>
         <span class="card-kicker">Réglages & Connexion</span>
         <h3 id="settings-modal-heading" class="card-title">Paramètres de notre espace</h3>
-        <p class="card-desc">Synchronisation Firestore, notifications Android et options locales.</p>
+        <p class="card-desc">Synchronisation en temps réel et notifications Android.</p>
       </div>
 
       <div id="settings-connection-status" class="status-box"></div>
@@ -1841,9 +1814,6 @@
         <span class="field-label" style="margin-bottom: 0;">Notifications Android (pour le profil actif) :</span>
         <button type="button" class="btn-green btn-green-full" onclick="enableAndroidPushNotifications()">
           🔔 Activer les notifications
-        </button>
-        <button type="button" class="btn-later" onclick="testPushToPartner()">
-          📲 Tester notification push
         </button>
       </div>
 
@@ -1863,24 +1833,16 @@
         </div>
       </form>
 
-      <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;">
-        <span class="card-desc" style="margin-top: 0;">Mode de fonctionnement :</span>
-        <button type="button" class="btn-later" onclick="toggleCloudSyncMode()">
-          <span id="btn-toggle-sync-label">Basculer mode</span>
-        </button>
-      </div>
-
       <div style="border-top: 1px solid var(--border-subtle); padding-top: 0.75rem; display: flex; flex-direction: column; gap: 0.5rem;">
         <div class="modal-row-actions">
           <button type="button" class="btn-later" onclick="closeSettingsModal()">Fermer</button>
-          <button type="button" class="btn-green btn-green-sm" onclick="resetDemoData()">Réinitialiser la démo</button>
         </div>
       </div>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = 'entre_nous_app_v3_podyche';
+    const STORAGE_KEY = 'entre_nous_app_v4_podyche';
     let memoryFallbackStorage = null;
 
     const WEATHER_CHOICES = [
@@ -1934,12 +1896,6 @@
         desc: 'Un bon plat maison ou commandé, sans se presser'
       },
       {
-        id: 'bain',
-        emoji: '🛁',
-        title: 'Bain à 2',
-        desc: 'Décompresser au chaud ensemble'
-      },
-      {
         id: 'porte-fermee',
         emoji: '🚪',
         title: 'Soirée porte fermée',
@@ -1950,12 +1906,6 @@
         emoji: '💬',
         title: 'Vraie discussion',
         desc: 'Prendre le temps de se parler vraiment au calme'
-      },
-      {
-        id: 'hotel',
-        emoji: '🏨',
-        title: "Nuit d'hôtel (enfants gardés)",
-        desc: "Faire garder les enfants et s'offrir une parenthèse"
       }
     ];
 
@@ -2018,73 +1968,40 @@
         activeUser: 'emmanuelle',
         activeTab: 'accueil',
         coupleCode: 'podyche',
-        cloudEnabled: true,
-        scenarioCursor: 0,
         classics: DEFAULT_CLASSICS.map((c) => ({ ...c })),
         weather: {
           emmanuelle: {
             id: 'disponible',
             label: 'Disponible pour nous',
             emoji: '☀️',
-            availability: 'Dispo en douceur',
+            availability: '',
             coupDeMou: false,
             note: '',
-            updatedAt: now - 1000 * 60 * 18
+            updatedAt: now
           },
           cedric: {
-            id: 'calme',
-            label: 'Besoin de calme',
-            emoji: '🍃',
-            availability: 'Journée chargée, dispo plutôt après 20h',
+            id: 'disponible',
+            label: 'Disponible pour nous',
+            emoji: '☀️',
+            availability: '',
             coupDeMou: false,
-            note: 'Nouveau rythme au travail, je pense à toi',
-            updatedAt: now - 1000 * 60 * 42
+            note: '',
+            updatedAt: now
           }
         },
         weeklyCheckin: {
           emmanuelle: {
-            good: 'Nos échanges plus apaisés et nos petits rituels',
-            need: 'Un vrai moment ensemble sans courir',
-            updatedAt: now - 1000 * 60 * 180
+            good: '',
+            need: '',
+            updatedAt: now
           },
           cedric: {
-            good: 'Les moments simples à la maison le soir',
-            need: 'Souffler après le démarrage du nouveau poste',
-            updatedAt: now - 1000 * 60 * 210
+            good: '',
+            need: '',
+            updatedAt: now
           }
         },
-        messages: [
-          {
-            id: 'init-1',
-            sender: 'cedric',
-            recipient: 'emmanuelle',
-            category: 'Attention',
-            warmBadge: false,
-            noReplyNeeded: true,
-            emoji: '😘',
-            title: 'Bisou',
-            detail: 'Vu et pensé à toi, aucune réponse attendue',
-            createdAt: now - 1000 * 60 * 35,
-            opened: true,
-            reaction: null,
-            deferredChoice: null
-          },
-          {
-            id: 'init-2',
-            sender: 'emmanuelle',
-            recipient: 'cedric',
-            category: 'Moment à deux',
-            warmBadge: false,
-            noReplyNeeded: false,
-            emoji: '🚪',
-            title: 'Soirée porte fermée',
-            detail: 'Créneau : Ce week-end — Juste nous deux une fois les enfants couchés',
-            createdAt: now - 1000 * 60 * 120,
-            opened: true,
-            reaction: '🥰 Avec plaisir',
-            deferredChoice: null
-          }
-        ]
+        messages: []
       };
     }
 
@@ -2099,11 +2016,10 @@
           ...parsed,
           activeTab: 'accueil',
           coupleCode: parsed.coupleCode || 'podyche',
-          cloudEnabled: parsed.cloudEnabled !== undefined ? Boolean(parsed.cloudEnabled) : true,
           classics: Array.isArray(parsed.classics) ? parsed.classics : base.classics,
           weather: { ...base.weather, ...(parsed.weather || {}) },
           weeklyCheckin: { ...base.weeklyCheckin, ...(parsed.weeklyCheckin || {}) },
-          messages: Array.isArray(parsed.messages) ? parsed.messages : base.messages
+          messages: Array.isArray(parsed.messages) ? parsed.messages : []
         };
       } catch (err) {
         if (memoryFallbackStorage) {
@@ -2185,129 +2101,15 @@
     function updateSyncBadge() {
       const badge = document.getElementById('cloud-sync-badge');
       if (!badge) return;
-      if (!state.cloudEnabled) {
-        badge.textContent = 'Mode test local';
-        badge.className = 'sync-status-dot local';
-      } else if (window.EntreNousCloud && window.EntreNousCloud.connected) {
-        badge.textContent = 'Synchro live • ' + state.coupleCode;
+      if (window.EntreNousCloud && window.EntreNousCloud.connected) {
+        badge.textContent = 'Synchronisé • ' + state.coupleCode;
         badge.className = 'sync-status-dot';
       } else {
-        badge.textContent = 'Cloud (' + state.coupleCode + ')';
+        badge.textContent = 'Espace • ' + state.coupleCode;
         badge.className = 'sync-status-dot local';
       }
     }
     window.updateSyncBadge = updateSyncBadge;
-
-    function simulatePartnerSend() {
-      const recipient = state.activeUser;
-      const sender = recipient === 'emmanuelle' ? 'cedric' : 'emmanuelle';
-      const senderName = sender === 'cedric' ? 'Cédric' : 'Emmanuelle';
-      const idx = state.scenarioCursor % 5;
-      state.scenarioCursor += 1;
-
-      const now = Date.now();
-      let newMsg = null;
-
-      if (idx === 0) {
-        newMsg = {
-          id: 'msg-' + now,
-          sender,
-          recipient,
-          category: 'Attention',
-          warmBadge: false,
-          noReplyNeeded: true,
-          emoji: '😘',
-          title: 'Bisou',
-          detail: 'Vu et pensé à toi, aucune réponse attendue',
-          createdAt: now,
-          opened: false,
-          reaction: null,
-          deferredChoice: null
-        };
-      } else if (idx === 1) {
-        state.weather[sender] = {
-          ...(state.weather[sender] || {}),
-          id: 'famille',
-          label: "Besoin d'un moment en famille",
-          emoji: '🏡',
-          note: '',
-          updatedAt: now
-        };
-        newMsg = {
-          id: 'msg-' + now,
-          sender,
-          recipient,
-          category: 'Moment en famille',
-          warmBadge: false,
-          noReplyNeeded: false,
-          emoji: '🏡',
-          title: "Besoin d'un moment en famille",
-          detail: 'Se retrouver tous les cinq au calme ce soir, jeu ou film ensemble.',
-          createdAt: now,
-          opened: false,
-          reaction: null,
-          deferredChoice: null
-        };
-      } else if (idx === 2) {
-        state.weather[sender] = {
-          ...(state.weather[sender] || WEATHER_CHOICES[0]),
-          availability: 'Journée chargée, dispo plutôt après 20h',
-          updatedAt: now
-        };
-        newMsg = {
-          id: 'msg-' + now,
-          sender,
-          recipient,
-          category: 'Moment à deux',
-          warmBadge: false,
-          noReplyNeeded: false,
-          emoji: '🚪',
-          title: 'Soirée porte fermée',
-          detail: 'Créneau : Ce soir • Sans prise de tête — Journée chargée, dispo plutôt après 20h.',
-          createdAt: now,
-          opened: false,
-          reaction: null,
-          deferredChoice: null
-        };
-      } else if (idx === 3) {
-        newMsg = {
-          id: 'msg-' + now,
-          sender,
-          recipient,
-          category: 'Sas de reprise',
-          warmBadge: false,
-          noReplyNeeded: false,
-          emoji: '🕊️',
-          title: 'On repart sur de bonnes bases ?',
-          detail: "Pardon, le ton est monté, j'ai besoin d'un peu de douceur.",
-          createdAt: now,
-          opened: false,
-          reaction: null,
-          deferredChoice: null
-        };
-      } else {
-        newMsg = {
-          id: 'msg-' + now,
-          sender,
-          recipient,
-          category: 'Envie intime',
-          warmBadge: true,
-          noReplyNeeded: false,
-          emoji: '✨',
-          title: 'Envie de se rapprocher en douceur',
-          detail: 'Petite envie ce soir si tu es dispo • Sans prise de tête.',
-          createdAt: now,
-          opened: false,
-          reaction: null,
-          deferredChoice: null
-        };
-      }
-
-      state.messages.unshift(newMsg);
-      saveLocalMirror();
-      renderApp();
-      showAndroidBanner(senderName, recipient === 'emmanuelle');
-    }
 
     function showAndroidBanner(senderName, isRecipientFemale) {
       const bannerEl = document.getElementById('android-banner');
@@ -2775,7 +2577,6 @@
 
     function renderSettingsStatus() {
       const box = document.getElementById('settings-connection-status');
-      const toggleBtn = document.getElementById('btn-toggle-sync-label');
       if (!box) return;
 
       const permLabel = (window.EntreNousCloud && window.EntreNousCloud.getPermissionStatusLabel)
@@ -2784,20 +2585,16 @@
       const devices = (window.EntreNousCloud && window.EntreNousCloud.getDevicesSummary)
         ? window.EntreNousCloud.getDevicesSummary()
         : { emmanuelle: false, cedric: false };
-      const modeText = state.cloudEnabled
-        ? (window.EntreNousCloud && window.EntreNousCloud.connected ? 'Connecté à Firestore (temps réel)' : 'Synchronisation Firestore active')
-        : 'Mode test local uniquement';
+      const modeText = (window.EntreNousCloud && window.EntreNousCloud.connected)
+        ? 'Connecté (temps réel)'
+        : 'Connexion en cours';
 
       box.innerHTML =
         '<div><strong>Permission notifications :</strong> ' + escapeHtml(permLabel) + '</div>' +
-        '<div><strong>Code :</strong> ' + escapeHtml(state.coupleCode || 'podyche') + ' • <strong>Mode :</strong> ' + escapeHtml(modeText) + '</div>' +
+        '<div><strong>Code :</strong> ' + escapeHtml(state.coupleCode || 'podyche') + ' • <strong>État :</strong> ' + escapeHtml(modeText) + '</div>' +
         '<div style="margin-top: 0.25rem;">' +
         '<strong>Appareils enregistrés :</strong> Emmanuelle (' + (devices.emmanuelle ? 'actif' : 'non enregistré') + ') • Cédric (' + (devices.cedric ? 'actif' : 'non enregistré') + ')' +
         '</div>';
-
-      if (toggleBtn) {
-        toggleBtn.textContent = state.cloudEnabled ? 'Passer en test local' : 'Activer synchro cloud';
-      }
     }
     window.renderSettingsStatus = renderSettingsStatus;
 
@@ -2805,21 +2602,6 @@
       if (window.EntreNousCloud) {
         window.EntreNousCloud.registerAndroidPushToken(state.activeUser);
       }
-    }
-
-    function testPushToPartner() {
-      if (window.EntreNousCloud) {
-        window.EntreNousCloud.sendTestPushToOtherProfile(state.activeUser);
-      }
-    }
-
-    function toggleCloudSyncMode() {
-      state.cloudEnabled = !state.cloudEnabled;
-      saveLocalMirror();
-      updateSyncBadge();
-      renderSettingsStatus();
-      if (window.EntreNousCloud) window.EntreNousCloud.initCloudListeners(state.coupleCode);
-      showToast(state.cloudEnabled ? 'Synchronisation cloud activée' : 'Mode test local activé');
     }
 
     function handleSaveCoupleCode(event) {
@@ -2833,26 +2615,6 @@
       if (window.EntreNousCloud) window.EntreNousCloud.initCloudListeners(code);
       closeSettingsModal();
       showToast('Code couple enregistré : ' + code);
-    }
-
-    function resetDemoData() {
-      const keptTheme = state.theme;
-      const keptCode = state.coupleCode || 'podyche';
-      const keptCloud = state.cloudEnabled;
-      state = buildInitialState();
-      state.theme = keptTheme;
-      state.coupleCode = keptCode;
-      state.cloudEnabled = keptCloud;
-      window.state = state;
-      openDeferCardId = null;
-      noReplyNeededFlag = false;
-      saveLocalMirror();
-      closeSettingsModal();
-      hideBanner();
-      switchTab('accueil');
-      renderApp();
-      window.scrollTo({ top: 0, behavior: 'instant' });
-      showToast('Données de démonstration réinitialisées');
     }
 
     function showToast(message) {
@@ -2887,9 +2649,6 @@
       const isEmmanuelle = state.activeUser === 'emmanuelle';
       document.getElementById('btn-prof-emmanuelle').classList.toggle('active', isEmmanuelle);
       document.getElementById('btn-prof-cedric').classList.toggle('active', !isEmmanuelle);
-
-      const otherName = isEmmanuelle ? 'Cédric' : 'Emmanuelle';
-      document.getElementById('label-test-reception').textContent = 'Tester réception (' + otherName + ')';
     }
 
     function renderAccueilView() {
@@ -3268,8 +3027,7 @@
         .replace(/&/g, '&')
         .replace(/</g, '<')
         .replace(/>/g, '>')
-        .replace(/"/g, '"')
-        .replace(/"/g, "&quot;"); 
+        .replace(/"/g, '"');
     }
 
     renderApp();
@@ -3374,13 +3132,6 @@
           detachCloudListeners();
           knownMsgIds = new Set();
           isFirstMsgSnapshot = true;
-
-          if (!window.state || !window.state.cloudEnabled) {
-            window.EntreNousCloud.connected = false;
-            if (window.updateSyncBadge) window.updateSyncBadge();
-            if (window.renderSettingsStatus) window.renderSettingsStatus();
-            return;
-          }
 
           try {
             ensureCompatFirebase();
@@ -3531,7 +3282,6 @@
         },
 
         syncWeather: async function (weatherObj) {
-          if (!window.state || !window.state.cloudEnabled) return;
           try {
             ensureCompatFirebase();
             if (!compatDb) return;
@@ -3546,7 +3296,6 @@
         },
 
         syncWeeklyCheckin: async function (weeklyObj) {
-          if (!window.state || !window.state.cloudEnabled) return;
           try {
             ensureCompatFirebase();
             if (!compatDb) return;
@@ -3561,7 +3310,6 @@
         },
 
         syncMessage: async function (msgObj, triggerPush) {
-          if (!window.state || !window.state.cloudEnabled) return;
           const code = (window.state.coupleCode || "podyche").trim() || "podyche";
           try {
             ensureCompatFirebase();
@@ -3582,7 +3330,6 @@
         },
 
         syncClassic: async function (classicObj, remove) {
-          if (!window.state || !window.state.cloudEnabled) return;
           try {
             ensureCompatFirebase();
             if (!compatDb) return;
@@ -3646,7 +3393,7 @@
             }
 
             deviceTokensByProfile[targetProfile] = token;
-            if (compatDb && window.state && window.state.cloudEnabled) {
+            if (compatDb) {
               const code = (window.state.coupleCode || "podyche").trim() || "podyche";
               await compatDb
                 .collection("couples")
@@ -3668,27 +3415,6 @@
           } catch (err) {
             if (window.renderSettingsStatus) window.renderSettingsStatus();
             if (window.showToast) window.showToast("Erreur : " + (err && (err.code || err.message) ? (err.code || err.message) : "échec"));
-          }
-        },
-
-        sendTestPushToOtherProfile: async function (senderProfile) {
-          const sender = senderProfile === "cedric" ? "cedric" : "emmanuelle";
-          const recipient = sender === "emmanuelle" ? "cedric" : "emmanuelle";
-          const recipientName = recipient === "emmanuelle" ? "Emmanuelle" : "Cédric";
-          const code = ((window.state && window.state.coupleCode) || "podyche").trim() || "podyche";
-
-          if (!deviceTokensByProfile[recipient]) {
-            if (window.showToast) window.showToast("Aucun jeton enregistré pour " + recipientName);
-            return;
-          }
-
-          const ok = await sendDiscretePushToRecipient(recipient, sender, code);
-          if (window.showToast) {
-            window.showToast(
-              ok
-                ? "Notification push envoyée à " + recipientName
-                : "Échec de l'envoi push vers " + recipientName
-            );
           }
         },
 
