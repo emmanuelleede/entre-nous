@@ -12,7 +12,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=2" />
   <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png?v=2" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png?v=2" />
-  <title>Entre Nous</title>
+  <title>Entre Nous — Emmanuelle & Cédric</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -323,8 +323,7 @@
     }
 
     .brand-subtitle {
-      font-size: 0.74rem;
-      font-weight: 600;
+      font-size: 0.73rem;
       color: var(--text-muted);
     }
 
@@ -352,9 +351,35 @@
       flex-shrink: 0;
     }
 
+    .profile-switch {
+      display: inline-flex;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 3px;
+    }
+
+    .profile-pill {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 0.34rem 0.65rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .profile-pill.active {
+      background-color: var(--accent-primary);
+      color: #FFFFFF;
+    }
+
     .gear-btn {
-      width: 36px;
-      height: 36px;
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
       background-color: var(--bg-card);
       border: 1px solid var(--border-subtle);
@@ -587,19 +612,6 @@
     .btn-later:hover {
       color: var(--text-main);
       border-color: var(--border-strong);
-    }
-
-    .deferred-envelopes-bar {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-strong);
-      border-radius: 14px;
-      padding: 0.65rem 0.85rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
-      font-size: 0.78rem;
-      color: var(--text-main);
     }
 
     .text-input,
@@ -1331,8 +1343,8 @@
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background-color: rgba(0, 0, 0, 0.68);
-      backdrop-filter: blur(5px);
+      background-color: rgba(0, 0, 0, 0.62);
+      backdrop-filter: blur(4px);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1352,35 +1364,6 @@
       flex-direction: column;
       gap: 0.85rem;
       box-shadow: 0 24px 50px rgba(0, 0, 0, 0.45);
-    }
-
-    .gender-choice-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 0.6rem;
-    }
-
-    .gender-choice-btn {
-      background-color: var(--bg-card-elevated);
-      border: 1.5px solid var(--border-subtle);
-      color: var(--text-main);
-      border-radius: 15px;
-      padding: 0.85rem 0.7rem;
-      font-family: inherit;
-      font-size: 0.86rem;
-      font-weight: 600;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.32rem;
-      cursor: pointer;
-      transition: all 0.16s ease;
-    }
-
-    .gender-choice-btn.selected {
-      background-color: var(--accent-primary-soft);
-      border-color: var(--accent-primary);
-      font-weight: 700;
     }
 
     .status-box {
@@ -1418,10 +1401,10 @@
           <span>Maintenant</span>
         </div>
         <div id="android-banner-title" class="android-banner-title">
-          Entre Nous • Nouveau signe
+          Entre Nous • Nouveau signe de Cédric
         </div>
         <div id="android-banner-sub" class="android-banner-sub">
-          Ouvre l'appli quand tu veux
+          Ouvre l'appli quand tu es prête
         </div>
       </div>
       <button
@@ -1449,13 +1432,22 @@
           <div>
             <h1 class="brand-title font-editorial">Entre Nous</h1>
             <div class="brand-subtitle-row">
-              <span id="header-active-name" class="brand-subtitle">Mon espace</span>
+              <span class="brand-subtitle">Emmanuelle & Cédric</span>
               <span id="cloud-sync-badge" class="sync-status-dot local">Connexion…</span>
             </div>
           </div>
         </div>
 
         <div class="header-right">
+          <div class="profile-switch" role="group" aria-label="Profil actif">
+            <button type="button" id="btn-prof-emmanuelle" class="profile-pill active" onclick="switchProfile('emmanuelle')">
+              Emmanuelle
+            </button>
+            <button type="button" id="btn-prof-cedric" class="profile-pill" onclick="switchProfile('cedric')">
+              Cédric
+            </button>
+          </div>
+
           <button
             type="button"
             class="gear-btn"
@@ -1463,7 +1455,7 @@
             title="Paramètres et notifications"
             aria-label="Paramètres et notifications"
           >
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="3" />
               <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
             </svg>
@@ -1808,48 +1800,6 @@
 
   <div id="message-anim-stage" class="message-anim-stage" aria-hidden="true"></div>
 
-  <div id="onboarding-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="onboarding-heading">
-    <div class="modal-card">
-      <div>
-        <span class="card-kicker">Bienvenue</span>
-        <h3 id="onboarding-heading" class="card-title">Qui utilise ce téléphone ?</h3>
-        <p class="card-desc">Ce réglage reste enregistré sur cet appareil et adapte automatiquement les accords de tes phrases.</p>
-      </div>
-
-      <form onsubmit="handleCompleteOnboarding(event)" style="display: flex; flex-direction: column; gap: 0.85rem;">
-        <div>
-          <span class="field-label">Choisis ton profil :</span>
-          <div class="gender-choice-grid">
-            <button type="button" id="onb-btn-f" class="gender-choice-btn selected" onclick="selectOnboardingGender('F')">
-              <span style="font-size: 1.35rem;">👩</span>
-              <span>Femme</span>
-            </button>
-            <button type="button" id="onb-btn-m" class="gender-choice-btn" onclick="selectOnboardingGender('M')">
-              <span style="font-size: 1.35rem;">👨</span>
-              <span>Homme</span>
-            </button>
-          </div>
-        </div>
-
-        <div>
-          <label for="input-onboarding-name" class="field-label">Ton prénom :</label>
-          <input
-            type="text"
-            id="input-onboarding-name"
-            class="text-input"
-            maxlength="24"
-            value="Emmanuelle"
-            required
-          />
-        </div>
-
-        <button type="submit" class="btn-green btn-green-full">
-          Commencer
-        </button>
-      </form>
-    </div>
-  </div>
-
   <div id="settings-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="settings-modal-heading">
     <div class="modal-card">
       <div>
@@ -1861,9 +1811,9 @@
       <div id="settings-connection-status" class="status-box"></div>
 
       <div style="display: flex; flex-direction: column; gap: 0.42rem;">
-        <span class="field-label" style="margin-bottom: 0;">Notifications Android (sur ce téléphone) :</span>
+        <span class="field-label" style="margin-bottom: 0;">Notifications Android (pour le profil actif) :</span>
         <button type="button" class="btn-green btn-green-full" onclick="enableAndroidPushNotifications()">
-          🔔 Activer / Réparer les notifications
+          🔔 Activer les notifications
         </button>
       </div>
 
@@ -1883,50 +1833,40 @@
         </div>
       </form>
 
-      <div style="border-top: 1px solid var(--border-subtle); padding-top: 0.75rem; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;">
-        <button type="button" class="btn-subtle-del" onclick="reopenOnboarding()">
-          Changer de profil
-        </button>
-        <button type="button" class="btn-later" onclick="closeSettingsModal()">Fermer</button>
+      <div style="border-top: 1px solid var(--border-subtle); padding-top: 0.75rem; display: flex; flex-direction: column; gap: 0.5rem;">
+        <div class="modal-row-actions">
+          <button type="button" class="btn-later" onclick="closeSettingsModal()">Fermer</button>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = 'entre_nous_app_v5_podyche';
+    const STORAGE_KEY = 'entre_nous_app_v4_podyche';
     let memoryFallbackStorage = null;
 
-    function getWeatherChoices(gender) {
-      const isMale = gender === 'M';
-      return [
-        { id: 'disponible', label: 'Disponible pour nous', emoji: '☀️' },
-        { id: 'famille', label: "Besoin d'un moment en famille", emoji: '🏡' },
-        { id: 'tendre', label: 'Tendre et câlin', emoji: '🫶' },
-        { id: 'fatigue', label: isMale ? 'Fatigué, besoin de douceur' : 'Fatiguée, besoin de douceur', emoji: '🔋' },
-        { id: 'calme', label: 'Besoin de calme', emoji: '🍃' }
-      ];
-    }
+    const WEATHER_CHOICES = [
+      { id: 'disponible', label: 'Disponible pour nous', emoji: '☀️' },
+      { id: 'famille', label: "Besoin d'un moment en famille", emoji: '🏡' },
+      { id: 'tendre', label: 'Tendre et câlin', emoji: '🫶' },
+      { id: 'fatigue', label: 'Fatigué(e), besoin de douceur', emoji: '🔋' },
+      { id: 'calme', label: 'Besoin de calme', emoji: '🍃' }
+    ];
 
-    function getQuickReactions(gender) {
-      const isMale = gender === 'M';
-      return [
-        '❤️ Moi aussi',
-        '🥰 Avec plaisir',
-        '🫂 Merci, ça me touche',
-        isMale ? '✨ Partant ce soir' : '✨ Partante ce soir',
-        '🕰️ On en parle au calme',
-        '😘 Bisou'
-      ];
-    }
+    const QUICK_REACTIONS = [
+      '❤️ Moi aussi',
+      '🥰 Avec plaisir',
+      '🫂 Merci, ça me touche',
+      '✨ Partante ce soir',
+      '🕰️ On en parle au calme',
+      '😘 Bisou'
+    ];
 
-    function getDeferOptions(gender) {
-      const isMale = gender === 'M';
-      return [
-        'Super idée, plutôt ce week-end',
-        isMale ? 'Très envie mais trop crevé ce soir' : 'Très envie mais trop crevée ce soir',
-        "On garde l'idée pour bientôt"
-      ];
-    }
+    const DEFER_OPTIONS = [
+      'Super idée, plutôt ce week-end',
+      'Très envie mais trop crevé(e) ce soir',
+      "On garde l'idée pour bientôt"
+    ];
 
     const ATTENTION_PRESETS = [
       { id: 'coeur', emoji: '❤️', label: 'Cœur' },
@@ -2025,13 +1965,7 @@
       const now = Date.now();
       return {
         theme: 'nuit',
-        setupDone: false,
         activeUser: 'emmanuelle',
-        userGender: 'F',
-        userNames: {
-          emmanuelle: 'Emmanuelle',
-          cedric: 'Cédric'
-        },
         activeTab: 'accueil',
         coupleCode: 'podyche',
         classics: DEFAULT_CLASSICS.map((c) => ({ ...c })),
@@ -2056,8 +1990,16 @@
           }
         },
         weeklyCheckin: {
-          emmanuelle: { good: '', need: '', updatedAt: now },
-          cedric: { good: '', need: '', updatedAt: now }
+          emmanuelle: {
+            good: '',
+            need: '',
+            updatedAt: now
+          },
+          cedric: {
+            good: '',
+            need: '',
+            updatedAt: now
+          }
         },
         messages: []
       };
@@ -2074,7 +2016,6 @@
           ...parsed,
           activeTab: 'accueil',
           coupleCode: parsed.coupleCode || 'podyche',
-          userNames: { ...base.userNames, ...(parsed.userNames || {}) },
           classics: Array.isArray(parsed.classics) ? parsed.classics : base.classics,
           weather: { ...base.weather, ...(parsed.weather || {}) },
           weeklyCheckin: { ...base.weeklyCheckin, ...(parsed.weeklyCheckin || {}) },
@@ -2100,7 +2041,6 @@
     window.state = state;
     window.saveLocalMirror = saveLocalMirror;
 
-    let onboardingGender = 'F';
     let selectedAttentionId = ATTENTION_PRESETS[0].id;
     let selectedEnvieId = ENVIE_LEVELS[0].id;
     let selectedMomentId = MOMENT_CARDS[0].id;
@@ -2113,53 +2053,6 @@
     let bannerTimeout = null;
     let toastTimeout = null;
     let recentlyOpenedId = null;
-    let deferredEnvelopeIds = new Set();
-
-    function getDisplayName(profileKey) {
-      if (state.userNames && state.userNames[profileKey]) {
-        return state.userNames[profileKey];
-      }
-      return profileKey === 'cedric' ? 'Cédric' : 'Emmanuelle';
-    }
-
-    function selectOnboardingGender(g) {
-      onboardingGender = g === 'M' ? 'M' : 'F';
-      document.getElementById('onb-btn-f').classList.toggle('selected', onboardingGender === 'F');
-      document.getElementById('onb-btn-m').classList.toggle('selected', onboardingGender === 'M');
-      const nameInput = document.getElementById('input-onboarding-name');
-      const currentVal = nameInput.value.trim();
-      if (!currentVal || currentVal === 'Emmanuelle' || currentVal === 'Cédric') {
-        nameInput.value = onboardingGender === 'M' ? 'Cédric' : 'Emmanuelle';
-      }
-    }
-
-    function handleCompleteOnboarding(event) {
-      event.preventDefault();
-      const nameInput = document.getElementById('input-onboarding-name');
-      const enteredName = nameInput.value.trim() || (onboardingGender === 'M' ? 'Cédric' : 'Emmanuelle');
-      const profileKey = onboardingGender === 'M' ? 'cedric' : 'emmanuelle';
-
-      state.setupDone = true;
-      state.userGender = onboardingGender;
-      state.activeUser = profileKey;
-      state.userNames[profileKey] = enteredName;
-      openDeferCardId = null;
-      deferredEnvelopeIds = new Set();
-
-      saveLocalMirror();
-      document.getElementById('onboarding-modal').classList.add('hidden');
-      renderApp();
-      showToast('Bienvenue ' + enteredName + ' !');
-    }
-
-    function reopenOnboarding() {
-      closeSettingsModal();
-      onboardingGender = state.userGender || 'F';
-      document.getElementById('onb-btn-f').classList.toggle('selected', onboardingGender === 'F');
-      document.getElementById('onb-btn-m').classList.toggle('selected', onboardingGender === 'M');
-      document.getElementById('input-onboarding-name').value = getDisplayName(state.activeUser);
-      document.getElementById('onboarding-modal').classList.remove('hidden');
-    }
 
     function applyTheme(themeKey) {
       const validThemes = ['nuit', 'lin', 'bleu', 'rose', 'velours'];
@@ -2171,6 +2064,17 @@
       document.querySelectorAll('[data-theme-choice]').forEach((btn) => {
         btn.classList.toggle('active', btn.getAttribute('data-theme-choice') === chosen);
       });
+    }
+
+    function switchProfile(profileKey) {
+      state.activeUser = profileKey === 'cedric' ? 'cedric' : 'emmanuelle';
+      openDeferCardId = null;
+      saveLocalMirror();
+      hideBanner();
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      const displayName = state.activeUser === 'emmanuelle' ? 'Emmanuelle' : 'Cédric';
+      showToast('Vue active : ' + displayName);
     }
 
     function switchTab(tabKey) {
@@ -2198,25 +2102,24 @@
       const badge = document.getElementById('cloud-sync-badge');
       if (!badge) return;
       if (window.EntreNousCloud && window.EntreNousCloud.connected) {
-        badge.textContent = 'Synchronisé';
+        badge.textContent = 'Synchronisé • ' + state.coupleCode;
         badge.className = 'sync-status-dot';
       } else {
-        badge.textContent = 'Connexion…';
+        badge.textContent = 'Espace • ' + state.coupleCode;
         badge.className = 'sync-status-dot local';
       }
     }
     window.updateSyncBadge = updateSyncBadge;
 
-    function showAndroidBanner(senderName) {
+    function showAndroidBanner(senderName, isRecipientFemale) {
       const bannerEl = document.getElementById('android-banner');
       const titleEl = document.getElementById('android-banner-title');
       const subEl = document.getElementById('android-banner-sub');
-      const isMale = state.userGender === 'M';
 
       titleEl.textContent = 'Entre Nous • Nouveau signe de ' + senderName;
-      subEl.textContent = isMale
-        ? "Ouvre l'appli quand tu es prêt"
-        : "Ouvre l'appli quand tu es prête";
+      subEl.textContent = isRecipientFemale
+        ? "Ouvre l'appli quand tu es prête"
+        : "Ouvre l'appli quand tu es prêt";
 
       bannerEl.classList.add('visible');
 
@@ -2247,7 +2150,6 @@
       const found = state.messages.find((m) => m.id === msgId);
       if (!found) return;
       found.opened = true;
-      deferredEnvelopeIds.delete(msgId);
       recentlyOpenedId = msgId;
       saveLocalMirror();
       if (window.EntreNousCloud) window.EntreNousCloud.syncMessage(found, false);
@@ -2332,23 +2234,13 @@
       }
     }
 
-    function keepEnvelopeForLater(msgId) {
-      if (msgId) {
-        deferredEnvelopeIds.add(msgId);
-      }
+    function keepEnvelopeForLater() {
       hideBanner();
-      renderAccueilView();
-      showToast("Enveloppe repliée en attente, tu l'ouvriras quand tu voudras");
-    }
-
-    function revealDeferredEnvelopes() {
-      deferredEnvelopeIds.clear();
-      renderAccueilView();
+      showToast("Enveloppe gardée en attente, tu l'ouvriras quand tu voudras");
     }
 
     function selectWeatherChoice(choiceId) {
-      const choices = getWeatherChoices(state.userGender);
-      const found = choices.find((w) => w.id === choiceId);
+      const found = WEATHER_CHOICES.find((w) => w.id === choiceId);
       if (!found) return;
 
       const current = state.weather[state.activeUser] || {};
@@ -2366,8 +2258,7 @@
     }
 
     function toggleCoupDeMou() {
-      const choices = getWeatherChoices(state.userGender);
-      const current = state.weather[state.activeUser] || choices[0];
+      const current = state.weather[state.activeUser] || WEATHER_CHOICES[0];
       const nextVal = !Boolean(current.coupDeMou);
       state.weather[state.activeUser] = {
         ...current,
@@ -2385,8 +2276,7 @@
     }
 
     function selectAvailabilityCue(cueLabel) {
-      const choices = getWeatherChoices(state.userGender);
-      const current = state.weather[state.activeUser] || choices[0];
+      const current = state.weather[state.activeUser] || WEATHER_CHOICES[0];
       const nextCue = current.availability === cueLabel ? '' : cueLabel;
       state.weather[state.activeUser] = {
         ...current,
@@ -2403,9 +2293,8 @@
       event.preventDefault();
       const input = document.getElementById('input-mood-note');
       const note = input.value.trim();
-      const choices = getWeatherChoices(state.userGender);
 
-      const current = state.weather[state.activeUser] || choices[0];
+      const current = state.weather[state.activeUser] || WEATHER_CHOICES[0];
       state.weather[state.activeUser] = {
         ...current,
         note,
@@ -2441,7 +2330,7 @@
     function pushNewMessage(opts) {
       const sender = state.activeUser;
       const recipient = sender === 'emmanuelle' ? 'cedric' : 'emmanuelle';
-      const recipientName = getDisplayName(recipient);
+      const recipientName = recipient === 'emmanuelle' ? 'Emmanuelle' : 'Cédric';
 
       const created = {
         id: 'msg-' + Date.now(),
@@ -2699,18 +2588,13 @@
       const modeText = (window.EntreNousCloud && window.EntreNousCloud.connected)
         ? 'Connecté (temps réel)'
         : 'Connexion en cours';
-      const lastErr = (window.EntreNousCloud && window.EntreNousCloud.lastPushError)
-        ? '<div style="color: var(--accent-warm); margin-top: 0.25rem;"><strong>Détail :</strong> ' + escapeHtml(window.EntreNousCloud.lastPushError) + '</div>'
-        : '';
 
       box.innerHTML =
-        '<div><strong>Profil sur ce téléphone :</strong> ' + escapeHtml(getDisplayName(state.activeUser)) + ' (' + (state.userGender === 'M' ? 'Homme' : 'Femme') + ')</div>' +
         '<div><strong>Permission notifications :</strong> ' + escapeHtml(permLabel) + '</div>' +
         '<div><strong>Code :</strong> ' + escapeHtml(state.coupleCode || 'podyche') + ' • <strong>État :</strong> ' + escapeHtml(modeText) + '</div>' +
         '<div style="margin-top: 0.25rem;">' +
-        '<strong>Appareils enregistrés :</strong> ' + escapeHtml(getDisplayName('emmanuelle')) + ' (' + (devices.emmanuelle ? 'actif' : 'non enregistré') + ') • ' + escapeHtml(getDisplayName('cedric')) + ' (' + (devices.cedric ? 'actif' : 'non enregistré') + ')' +
-        '</div>' +
-        lastErr;
+        '<strong>Appareils enregistrés :</strong> Emmanuelle (' + (devices.emmanuelle ? 'actif' : 'non enregistré') + ') • Cédric (' + (devices.cedric ? 'actif' : 'non enregistré') + ')' +
+        '</div>';
     }
     window.renderSettingsStatus = renderSettingsStatus;
 
@@ -2740,7 +2624,7 @@
       if (toastTimeout) clearTimeout(toastTimeout);
       toastTimeout = setTimeout(() => {
         toast.classList.remove('show');
-      }, 2800);
+      }, 2500);
     }
     window.showToast = showToast;
 
@@ -2762,19 +2646,15 @@
     }
 
     function renderHeader() {
-      const nameEl = document.getElementById('header-active-name');
-      if (nameEl) {
-        nameEl.textContent = getDisplayName(state.activeUser);
-      }
+      const isEmmanuelle = state.activeUser === 'emmanuelle';
+      document.getElementById('btn-prof-emmanuelle').classList.toggle('active', isEmmanuelle);
+      document.getElementById('btn-prof-cedric').classList.toggle('active', !isEmmanuelle);
     }
 
     function renderAccueilView() {
       const me = state.activeUser;
       const partner = me === 'emmanuelle' ? 'cedric' : 'emmanuelle';
-      const partnerName = getDisplayName(partner);
-      const myWeatherChoices = getWeatherChoices(state.userGender);
-      const myQuickReactions = getQuickReactions(state.userGender);
-      const myDeferOptions = getDeferOptions(state.userGender);
+      const partnerName = partner === 'cedric' ? 'Cédric' : 'Emmanuelle';
 
       const pending = state.messages.filter((m) => m.recipient === me && !m.opened);
       const navBadge = document.getElementById('nav-badge-count');
@@ -2790,11 +2670,8 @@
 
       if (pending.length > 0) {
         pendingZone.classList.remove('hidden');
-        const visibleEnvelopes = pending.filter((m) => !deferredEnvelopeIds.has(m.id));
-        const hiddenCount = pending.length - visibleEnvelopes.length;
-
-        visibleEnvelopes.forEach((msg) => {
-          const senderName = getDisplayName(msg.sender);
+        pending.forEach((msg) => {
+          const senderName = msg.sender === 'cedric' ? 'Cédric' : 'Emmanuelle';
           const box = document.createElement('div');
           box.className = 'sealed-box';
           box.innerHTML =
@@ -2811,20 +2688,11 @@
               '</div>' +
             '</div>' +
             '<div class="sealed-actions">' +
-              '<button type="button" class="btn-green" onclick="openEnvelopeNow('' + escapeHtml(msg.id) + '')">Ouvrir maintenant</button>' +
-              '<button type="button" class="btn-later" onclick="keepEnvelopeForLater('' + escapeHtml(msg.id) + '')">Plus tard</button>' +
+              '<button type="button" class="btn-green" onclick="openEnvelopeNow(\'' + escapeHtml(msg.id) + '\')">Ouvrir maintenant</button>' +
+              '<button type="button" class="btn-later" onclick="keepEnvelopeForLater()">Plus tard</button>' +
             '</div>';
           pendingZone.appendChild(box);
         });
-
-        if (hiddenCount > 0) {
-          const bar = document.createElement('div');
-          bar.className = 'deferred-envelopes-bar';
-          bar.innerHTML =
-            '<span>✉️ ' + hiddenCount + (hiddenCount > 1 ? ' enveloppes en attente' : ' enveloppe en attente') + '</span>' +
-            '<button type="button" class="btn-later" style="padding: 0.4rem 0.75rem; font-size: 0.76rem;" onclick="revealDeferredEnvelopes()">Afficher</button>';
-          pendingZone.appendChild(bar);
-        }
       } else {
         pendingZone.classList.add('hidden');
       }
@@ -2845,7 +2713,7 @@
       const choicesHost = document.getElementById('my-mood-choices');
       choicesHost.innerHTML = '';
 
-      myWeatherChoices.forEach((choice) => {
+      WEATHER_CHOICES.forEach((choice) => {
         const isSelected = myWeather && myWeather.id === choice.id;
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -2897,23 +2765,23 @@
       } else {
         visibleFeed.forEach((msg) => {
           const isMine = msg.sender === me;
-          const senderName = getDisplayName(msg.sender);
-          const recipientName = getDisplayName(msg.recipient);
+          const senderName = msg.sender === 'cedric' ? 'Cédric' : 'Emmanuelle';
+          const recipientName = msg.recipient === 'cedric' ? 'Cédric' : 'Emmanuelle';
 
           const card = document.createElement('div');
           card.className = 'feed-card ' + (msg.id === recentlyOpenedId ? 'highlight-opened' : '');
 
           let footerBlock = '';
           if (!isMine) {
-            const buttonsHtml = myQuickReactions.map((label) => {
+            const buttonsHtml = QUICK_REACTIONS.map((label) => {
               const activeClass = msg.reaction === label ? 'selected' : '';
-              return '<button type="button" class="reaction-btn ' + activeClass + '" onclick="applyReaction('' + escapeHtml(msg.id) + '', '' + escapeHtml(label) + '')">' + escapeHtml(label) + '</button>';
+              return '<button type="button" class="reaction-btn ' + activeClass + '" onclick="applyReaction(\'' + escapeHtml(msg.id) + '\', \'' + escapeHtml(label) + '\')">' + escapeHtml(label) + '</button>';
             }).join('');
 
             const isDeferOpen = openDeferCardId === msg.id;
-            const deferOptionsHtml = myDeferOptions.map((opt) => {
+            const deferOptionsHtml = DEFER_OPTIONS.map((opt) => {
               const selClass = msg.deferredChoice === opt ? 'selected' : '';
-              return '<button type="button" class="defer-option-btn ' + selClass + '" onclick="applyDeferChoice('' + escapeHtml(msg.id) + '', '' + escapeHtml(opt) + '')">' + escapeHtml(opt) + '</button>';
+              return '<button type="button" class="defer-option-btn ' + selClass + '" onclick="applyDeferChoice(\'' + escapeHtml(msg.id) + '\', \'' + escapeHtml(opt) + '\')">' + escapeHtml(opt) + '</button>';
             }).join('');
 
             const statusHtml = msg.reaction
@@ -2925,8 +2793,8 @@
                 '<div style="display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; flex-wrap: wrap;">' +
                   statusHtml +
                   '<div style="display: flex; gap: 0.35rem; flex-wrap: wrap;">' +
-                    '<button type="button" class="btn-replay-anim" onclick="toggleDeferPanel('' + escapeHtml(msg.id) + '')">🕰️ Reporter en douceur</button>' +
-                    '<button type="button" class="btn-replay-anim" onclick="replayMessageAnimation('' + escapeHtml(msg.id) + '')">✨ Rejouer l'animation</button>' +
+                    '<button type="button" class="btn-replay-anim" onclick="toggleDeferPanel(\'' + escapeHtml(msg.id) + '\')">🕰️ Reporter en douceur</button>' +
+                    '<button type="button" class="btn-replay-anim" onclick="replayMessageAnimation(\'' + escapeHtml(msg.id) + '\')">✨ Rejouer l\'animation</button>' +
                   '</div>' +
                 '</div>' +
                 '<div class="reactions-grid">' + buttonsHtml + '</div>' +
@@ -3100,8 +2968,8 @@
               '</div>' +
             '</div>' +
             '<div class="classic-actions">' +
-              '<button type="button" class="btn-green btn-green-sm" onclick="sendClassicNow('' + escapeHtml(item.id) + '')">Proposer</button>' +
-              '<button type="button" class="btn-subtle-del" onclick="removeClassic('' + escapeHtml(item.id) + '')">Retirer</button>' +
+              '<button type="button" class="btn-green btn-green-sm" onclick="sendClassicNow(\'' + escapeHtml(item.id) + '\')">Proposer</button>' +
+              '<button type="button" class="btn-subtle-del" onclick="removeClassic(\'' + escapeHtml(item.id) + '\')">Retirer</button>' +
             '</div>';
           classicsHost.appendChild(row);
         });
@@ -3156,16 +3024,12 @@
     function escapeHtml(value) {
       if (value === null || value === undefined) return '';
       return String(value)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
+        .replace(/"/g, '"');
     }
 
-    if (!state.setupDone) {
-      document.getElementById('onboarding-modal').classList.remove('hidden');
-    }
     renderApp();
   </script>
 
@@ -3230,7 +3094,7 @@
       function getPermissionStatusLabel() {
         if (!("Notification" in window)) return "non supportée";
         if (Notification.permission === "granted") return "accordée";
-        if (Notification.permission === "denied") return "refusée (à autoriser dans Chrome)";
+        if (Notification.permission === "denied") return "refusée";
         return "à activer";
       }
 
@@ -3239,8 +3103,7 @@
         const targetToken = deviceTokensByProfile[recipientProfile];
         if (!targetToken) return false;
 
-        const senderName = (window.state && window.state.userNames && window.state.userNames[senderProfile])
-          || (senderProfile === "cedric" ? "Cédric" : "Emmanuelle");
+        const senderName = senderProfile === "cedric" ? "Cédric" : "Emmanuelle";
         const code = (coupleCode || (window.state && window.state.coupleCode) || "podyche").trim() || "podyche";
 
         try {
@@ -3262,7 +3125,6 @@
       window.EntreNousCloud = {
         connected: false,
         lastError: "",
-        lastPushError: "",
 
         getPermissionStatusLabel: getPermissionStatusLabel,
 
@@ -3333,15 +3195,14 @@
               .collection("classics")
               .onSnapshot(
                 function (snap) {
-                  if (snap.metadata && snap.metadata.fromCache && snap.empty) {
-                    return;
+                  if (!snap.empty) {
+                    const items = [];
+                    snap.forEach(function (d) { items.push({ id: d.id, ...d.data() }); });
+                    items.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+                    window.state.classics = items;
+                    if (window.saveLocalMirror) window.saveLocalMirror();
+                    if (window.renderMomentsView) window.renderMomentsView();
                   }
-                  const items = [];
-                  snap.forEach(function (d) { items.push({ id: d.id, ...d.data() }); });
-                  items.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
-                  window.state.classics = items;
-                  if (window.saveLocalMirror) window.saveLocalMirror();
-                  if (window.renderMomentsView) window.renderMomentsView();
                 },
                 function () {}
               );
@@ -3395,9 +3256,8 @@
 
                   if (newIncomingForMe.length > 0) {
                     const newest = newIncomingForMe[0];
-                    const senderName = (window.state.userNames && window.state.userNames[newest.sender])
-                      || (newest.sender === "cedric" ? "Cédric" : "Emmanuelle");
-                    if (window.showAndroidBanner) window.showAndroidBanner(senderName);
+                    const senderName = newest.sender === "cedric" ? "Cédric" : "Emmanuelle";
+                    if (window.showAndroidBanner) window.showAndroidBanner(senderName, activeUser === "emmanuelle");
                   }
                 },
                 function () {}
@@ -3407,14 +3267,10 @@
               Promise.resolve(window.firebase.messaging.isSupported()).then(function (supported) {
                 if (!supported) return;
                 compatMessaging = window.firebase.messaging();
-                compatMessaging.onMessage(function (payload) {
+                compatMessaging.onMessage(function () {
                   const activeUser = window.state.activeUser;
-                  const data = (payload && payload.data) || {};
-                  const partnerKey = activeUser === "emmanuelle" ? "cedric" : "emmanuelle";
-                  const senderName = data.senderName
-                    || (window.state.userNames && window.state.userNames[partnerKey])
-                    || (partnerKey === "cedric" ? "Cédric" : "Emmanuelle");
-                  if (window.showAndroidBanner) window.showAndroidBanner(senderName);
+                  const senderName = activeUser === "emmanuelle" ? "Cédric" : "Emmanuelle";
+                  if (window.showAndroidBanner) window.showAndroidBanner(senderName, activeUser === "emmanuelle");
                 });
               }).catch(function () {});
             }
@@ -3489,79 +3345,50 @@
 
         registerAndroidPushToken: async function (profileKey) {
           const targetProfile = profileKey === "cedric" ? "cedric" : "emmanuelle";
-          const labelProfile = (window.state && window.state.userNames && window.state.userNames[targetProfile])
-            || (targetProfile === "cedric" ? "Cédric" : "Emmanuelle");
-
-          window.EntreNousCloud.lastPushError = "";
+          const labelProfile = targetProfile === "cedric" ? "Cédric" : "Emmanuelle";
 
           if (!("Notification" in window)) {
-            window.EntreNousCloud.lastPushError = "Navigateur incompatible (ouvre l'appli depuis Chrome ou l'écran d'accueil).";
-            if (window.showToast) window.showToast("Notifications non prises en charge ici");
+            if (window.showToast) window.showToast("Notifications non prises en charge sur ce navigateur");
             if (window.renderSettingsStatus) window.renderSettingsStatus();
             return;
           }
 
           try {
-            let permission = Notification.permission;
-            if (permission !== "granted") {
-              permission = await Notification.requestPermission();
-            }
+            const permission = await Notification.requestPermission();
             if (window.renderSettingsStatus) window.renderSettingsStatus();
-
             if (permission !== "granted") {
-              window.EntreNousCloud.lastPushError = "Permission bloquée. Va dans les paramètres du site (cadenas en haut de Chrome) > Autorisations > Notifications > Autoriser.";
               if (window.showToast) window.showToast("Permission notifications : " + getPermissionStatusLabel());
-              if (window.renderSettingsStatus) window.renderSettingsStatus();
               return;
             }
 
             ensureCompatFirebase();
             if (!window.firebase || typeof window.firebase.messaging !== "function") {
-              window.EntreNousCloud.lastPushError = "Module Cloud Messaging indisponible.";
               if (window.showToast) window.showToast("SDK Cloud Messaging indisponible");
-              if (window.renderSettingsStatus) window.renderSettingsStatus();
               return;
             }
 
             const supported = Boolean(await Promise.resolve(window.firebase.messaging.isSupported()));
             if (!supported) {
-              window.EntreNousCloud.lastPushError = "Push web non supporté sur ce navigateur.";
-              if (window.showToast) window.showToast("Push web non supporté ici");
-              if (window.renderSettingsStatus) window.renderSettingsStatus();
+              if (window.showToast) window.showToast("Push web non supporté dans ce contexte");
               return;
             }
 
-            let swReg = undefined;
             if ("serviceWorker" in navigator) {
-              swReg = await navigator.serviceWorker.register("./firebase-messaging-sw.js");
-              await swReg.update().catch(function () {});
-              if (!swReg.active) {
-                await new Promise(function (resolve) {
-                  const worker = swReg.installing || swReg.waiting;
-                  if (!worker) return resolve();
-                  worker.addEventListener("statechange", function () {
-                    if (worker.state === "activated") resolve();
-                  });
-                  setTimeout(resolve, 4000);
-                });
-              }
+              await navigator.serviceWorker.register("./firebase-messaging-sw.js");
+              await navigator.serviceWorker.ready;
             }
+            const swReg = ("serviceWorker" in navigator)
+              ? await navigator.serviceWorker.getRegistration("./firebase-messaging-sw.js")
+              : undefined;
 
             compatMessaging = window.firebase.messaging();
-
-            try {
-              await compatMessaging.deleteToken();
-            } catch (e) {}
-
             const token = await compatMessaging.getToken({
               vapidKey: VAPID_PUBLIC_KEY,
               serviceWorkerRegistration: swReg
             });
 
             if (!token) {
-              window.EntreNousCloud.lastPushError = "Jeton vide renvoyé par Firebase.";
-              if (window.showToast) window.showToast("Jeton vide : réessaie dans quelques secondes");
-              if (window.renderSettingsStatus) window.renderSettingsStatus();
+              if (window.showToast) window.showToast("Jeton vide : vérifie la clé VAPID ou le Service Worker");
               return;
             }
 
@@ -3583,14 +3410,11 @@
                 );
             }
 
-            window.EntreNousCloud.lastPushError = "";
             if (window.renderSettingsStatus) window.renderSettingsStatus();
-            if (window.showToast) window.showToast("Notifications activées pour " + labelProfile + " !");
+            if (window.showToast) window.showToast("Appareil enregistré pour " + labelProfile);
           } catch (err) {
-            const detail = err && (err.code || err.message) ? (err.code || err.message) : "échec inconnu";
-            window.EntreNousCloud.lastPushError = detail;
             if (window.renderSettingsStatus) window.renderSettingsStatus();
-            if (window.showToast) window.showToast("Erreur : " + detail);
+            if (window.showToast) window.showToast("Erreur : " + (err && (err.code || err.message) ? (err.code || err.message) : "échec"));
           }
         },
 
