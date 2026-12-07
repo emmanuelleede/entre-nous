@@ -3304,15 +3304,28 @@
     }
 
     function formatTime(ts) {
-      if (!ts) return "à l'instant";
-      const diff = Math.floor((Date.now() - ts) / 1000);
-      if (diff < 60) return "à l'instant";
-      if (diff < 3600) return 'il y a ' + Math.floor(diff / 60) + ' min';
-      const d = new Date(ts);
-      const hh = String(d.getHours()).padStart(2, '0');
-      const mm = String(d.getMinutes()).padStart(2, '0');
-      return 'à ' + hh + 'h' + mm;
+  if (!ts) return "auj • à l'instant";
+
+  const d = new Date(ts);
+  const now = new Date();
+
+  const isToday =
+    d.getFullYear() === now.getFullYear() &&
+    d.getMonth() === now.getMonth() &&
+    d.getDate() === now.getDate();
+
+  const days = ['dim', 'lun', 'mar', 'mer', 'jeu', 'ven', 'sam'];
+  const dayLabel = isToday ? 'auj' : days[d.getDay()];
+
+  const diff = Math.floor((Date.now() - ts) / 1000);
+  if (isToday && diff < 60) return dayLabel + " • à l'instant";
+  if (isToday && diff < 3600) return dayLabel + ' • il y a ' + Math.floor(diff / 60) + ' min';
+
+  const hh = String(d.getHours()).padStart(2, '0');
+  const mm = String(d.getMinutes()).padStart(2, '0');
+  return dayLabel + ' • à ' + hh + 'h' + mm;
     }
+    
 
     function escapeHtml(value) {
       if (value === null || value === undefined) return '';
